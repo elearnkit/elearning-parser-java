@@ -112,7 +112,7 @@ jobs:
               print(output)
           PY
 
-      - uses: qltysh/qlty-action/coverage@f7c79ddcc120206108caf316d385f958283451e7 # main
+      - uses: qltysh/qlty-action/coverage@916945d32406c85be71131b67b6b5cebd5a25d84 # main
         if: github.event_name != 'pull_request'
         with:
           coverage-token: ${{secrets.QLTY_COVERAGE_TOKEN}}
