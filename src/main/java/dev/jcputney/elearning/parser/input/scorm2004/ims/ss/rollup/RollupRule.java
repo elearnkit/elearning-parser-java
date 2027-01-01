@@ -34,6 +34,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RollupRule implements Serializable {
 
+  /** Required fraction of children before percentage conversion. */
   private String authoredMinimumPercent;
 
   /**
@@ -207,7 +208,11 @@ public final class RollupRule implements Serializable {
     this.minimumPercent = minimumPercent;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the required fraction of children before percentage conversion.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredMinimumPercent() {

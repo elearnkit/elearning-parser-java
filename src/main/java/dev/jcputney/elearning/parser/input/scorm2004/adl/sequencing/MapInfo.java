@@ -44,6 +44,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class MapInfo implements Serializable {
 
+  /** Target objective identifier before URI normalization. */
   private String authoredTargetObjectiveID;
 
   /**
@@ -364,14 +365,23 @@ public final class MapInfo implements Serializable {
     this.writeProgressMeasure = writeProgressMeasure;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the target objective identifier before URI normalization.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredTargetObjectiveID() {
     return authoredTargetObjectiveID;
   }
 
-  /** Bind the source text together with its legacy value during namespace restoration. */
+  /**
+   * Bind the source text together with its legacy value during namespace restoration.
+   *
+   * @param text decoded target identifier attribute, or null if omitted
+   * @param value normalized identifier used by the legacy mapping API
+   */
   public void bindTargetObjectiveID(String text, String value) {
     authoredTargetObjectiveID = text;
     targetObjectiveID = value;

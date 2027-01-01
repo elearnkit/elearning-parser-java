@@ -41,9 +41,13 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class CompletionThreshold implements Serializable {
 
+  /** Minimum progress measure before decimal conversion. */
   private String authoredMinProgressMeasure;
+  /** Progress weight with its original decimal precision. */
   private String authoredProgressWeight;
+  /** Explicit completion flag before applying the default. */
   private Boolean authoredCompletedByMeasure;
+  /** Legacy threshold element text before trimming. */
   private String authoredText;
 
   /**
@@ -141,10 +145,10 @@ public final class CompletionThreshold implements Serializable {
    */
   @JsonIgnore
   public void setMinProgressMeasure(MeasureType minProgressMeasure) {
-    authoredMinProgressMeasure = null;
     if (minProgressMeasure == null) {
       return;
     }
+    authoredMinProgressMeasure = null;
     this.minProgressMeasure = minProgressMeasure;
   }
 
@@ -152,7 +156,7 @@ public final class CompletionThreshold implements Serializable {
    * Retrieves the progress weight associated with the completion threshold.
    *
    * @return the progress weight as a {@code PercentType} instance, representing a percentage value
-   * between 0 and 1 inclusive.
+   * between 0 and 1 inclusive, or null if cleared.
    */
   public PercentType getProgressWeight() {
     return this.progressWeight;
@@ -162,8 +166,7 @@ public final class CompletionThreshold implements Serializable {
    * Sets the progress weight for the completion threshold. The progress weight is represented as a
    * percentage value between 0 and 1, inclusive.
    *
-   * @param progressWeight the progress weight to be assigned, represented as a {@code PercentType}.
-   * Must be a value between 0 and 1; otherwise, an exception will be thrown.
+   * @param progressWeight the new weight, or null to clear it
    */
   @JsonIgnore
   public void setProgressWeight(PercentType progressWeight) {
@@ -193,7 +196,11 @@ public final class CompletionThreshold implements Serializable {
     this.completedByMeasure = completedByMeasure;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the minimum progress measure before decimal conversion.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredMinProgressMeasure() {
@@ -206,7 +213,11 @@ public final class CompletionThreshold implements Serializable {
     authoredMinProgressMeasure = text;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the progress weight with its original decimal precision.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredProgressWeight() {
@@ -215,18 +226,26 @@ public final class CompletionThreshold implements Serializable {
 
   @JsonSetter("progressWeight")
   private void readProgressWeight(String text) {
-    setProgressWeight(PercentType.parse(text));
+    setProgressWeight(text == null ? null : PercentType.parse(text));
     authoredProgressWeight = text;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the explicit completion flag before applying the default.
+   *
+   * @return the declared flag, or null if omitted
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public Boolean getAuthoredCompletedByMeasure() {
     return authoredCompletedByMeasure;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the legacy threshold element text before trimming.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredText() {

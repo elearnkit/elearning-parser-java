@@ -65,7 +65,13 @@ public class DurationIso8601Deserializer extends JsonDeserializer<Duration> {
     return parseDuration(parser.getText());
   }
 
-  /** Parse the legacy time component while allowing callers to retain the original text. */
+  /**
+   * Parse the legacy time component while allowing callers to retain the original text.
+   *
+   * @param durationString ISO 8601 duration, clock time or numeric seconds
+   * @return the time component without calendar units, or zero for null or empty input
+   * @throws IOException if the duration format cannot be parsed
+   */
   public static Duration parseDuration(String durationString) throws IOException {
     if (StringUtils.isEmpty(durationString)) {
       return Duration.ZERO;

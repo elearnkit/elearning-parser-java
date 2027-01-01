@@ -52,6 +52,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RollupRules implements Serializable {
 
+  /** Objective weight before rounding to double precision. */
   private String authoredObjectiveMeasureWeight;
 
   /**
@@ -203,7 +204,11 @@ public final class RollupRules implements Serializable {
     this.objectiveMeasureWeight = objectiveMeasureWeight;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the objective weight before rounding to double precision.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredObjectiveMeasureWeight() {

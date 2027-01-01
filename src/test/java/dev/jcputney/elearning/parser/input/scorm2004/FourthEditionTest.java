@@ -14,8 +14,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import dev.jcputney.elearning.parser.impl.access.LocalFileAccess;
 import dev.jcputney.elearning.parser.impl.factory.DefaultModuleParserFactory;
+import dev.jcputney.elearning.parser.input.scorm2004.adl.cp.CompletionThreshold;
 import dev.jcputney.elearning.parser.input.scorm2004.adl.cp.DataMap;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.rollup.RollupConditions;
+import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing.ControlMode;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing.LimitConditions;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing.RuleConditions;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.ConditionCombinationType;
@@ -28,6 +30,39 @@ import org.junit.jupiter.api.Test;
 class FourthEditionTest {
 
   private final XmlMapper xml = new XmlMapper();
+
+  @Test
+  void nullMeasureLeavesAuthoredAndEffectiveValuesIntact() throws Exception {
+    var threshold = xml.readValue("<completionThreshold minProgressMeasure='0.5000'/>",
+        CompletionThreshold.class);
+    var measure = threshold.getMinProgressMeasure();
+    threshold.setMinProgressMeasure(null);
+    assertEquals(measure, threshold.getMinProgressMeasure());
+    assertEquals("0.5000", threshold.getAuthoredMinProgressMeasure());
+    threshold.setMinProgressMeasure(measure);
+    assertNull(threshold.getAuthoredMinProgressMeasure());
+  }
+
+  @Test
+  void nullProgressWeightRoundTripsThroughJson() throws Exception {
+    var json = new ObjectMapper();
+    var threshold = new CompletionThreshold();
+    threshold.setProgressWeight(null);
+    var restored = json.readValue(json.writeValueAsString(threshold), CompletionThreshold.class);
+    assertNull(restored.getProgressWeight());
+    assertNull(restored.getAuthoredProgressWeight());
+  }
+
+  @Test
+  void explicitNullUsesPrimitiveDefaultAndPreservesBoxedNull() throws Exception {
+    var json = new ObjectMapper();
+    assertTrue(json.readValue("{}", ControlMode.class).isChoice());
+    assertEquals(json.readValue("{\"choice\":false}", ControlMode.class),
+        json.readValue("{\"choice\":null}", ControlMode.class));
+    var threshold = json.readValue("{\"completedByMeasure\":null}", CompletionThreshold.class);
+    assertNull(threshold.getCompletedByMeasure());
+    assertNull(threshold.getAuthoredCompletedByMeasure());
+  }
 
   @Test
   void mappedPermissionsKeepOmissionSeparateFromDenial() throws Exception {

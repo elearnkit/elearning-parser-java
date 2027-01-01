@@ -32,6 +32,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class Scorm2004Objective implements Serializable {
 
+  /** Minimum normalized measure before conversion to double. */
   private String authoredMinNormalizedMeasure;
 
   /**
@@ -193,14 +194,23 @@ public final class Scorm2004Objective implements Serializable {
     this.mapInfo = mapInfo;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the minimum normalized measure before conversion to double.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredMinNormalizedMeasure() {
     return authoredMinNormalizedMeasure;
   }
 
-  /** Bind the source text together with its legacy value during namespace restoration. */
+  /**
+   * Bind the source text together with its legacy value during namespace restoration.
+   *
+   * @param text decoded minimum measure element text
+   * @param value numeric measure, or null if the text could not be parsed
+   */
   public void bindMinNormalizedMeasure(String text, Double value) {
     authoredMinNormalizedMeasure = text;
     minNormalizedMeasure = value;

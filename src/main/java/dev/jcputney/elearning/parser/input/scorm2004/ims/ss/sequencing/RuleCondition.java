@@ -37,6 +37,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RuleCondition implements Serializable {
 
+  /** Rule threshold before numeric conversion. */
   private String authoredMeasureThreshold;
 
   /**
@@ -189,7 +190,11 @@ public final class RuleCondition implements Serializable {
     this.condition = condition;
   }
 
-  /** Decoded source value before projection, or null when omitted. */
+  /**
+   * Returns the rule threshold before numeric conversion.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredMeasureThreshold() {

@@ -110,14 +110,22 @@ public final class RollupConditions implements Serializable {
     this.conditionCombination = conditionCombination;
   }
 
-  /** Authored combination, or null for an omitted attribute. */
+  /**
+   * Authored combination, or null for an omitted attribute.
+   *
+   * @return the declared combination, or null when the attribute is absent
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredConditionCombination() {
     return conditionCombination;
   }
 
-  /** Combination for this rule family in SCORM 2004 fourth edition. */
+  /**
+   * Combination for this rule family in SCORM 2004 fourth edition.
+   *
+   * @return the declared combination, defaulting to {@code any}
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getEffectiveConditionCombination() {

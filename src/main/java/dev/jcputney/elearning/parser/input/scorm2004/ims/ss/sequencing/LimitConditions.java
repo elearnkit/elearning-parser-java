@@ -78,6 +78,7 @@ public final class LimitConditions implements Serializable {
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("attemptAbsoluteDurationLimit")
   private Duration attemptAbsoluteDurationLimit;
+  /** Elapsed time limit for the attempt, including calendar units. */
   private String authoredAttemptAbsoluteDurationLimit;
 
   /**
@@ -93,6 +94,7 @@ public final class LimitConditions implements Serializable {
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("attemptExperiencedDurationLimit")
   private Duration attemptExperiencedDurationLimit;
+  /** Active time limit for the attempt, including calendar units. */
   private String authoredAttemptExperiencedDurationLimit;
 
   /**
@@ -107,6 +109,7 @@ public final class LimitConditions implements Serializable {
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("activityAbsoluteDurationLimit")
   private Duration activityAbsoluteDurationLimit;
+  /** Elapsed time limit for the activity, including calendar units. */
   private String authoredActivityAbsoluteDurationLimit;
 
   /**
@@ -122,6 +125,7 @@ public final class LimitConditions implements Serializable {
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("activityExperiencedDurationLimit")
   private Duration activityExperiencedDurationLimit;
+  /** Active time limit for the activity, including calendar units. */
   private String authoredActivityExperiencedDurationLimit;
 
   /**
@@ -349,7 +353,11 @@ public final class LimitConditions implements Serializable {
     attemptAbsoluteDurationLimit = DurationIso8601Deserializer.parseDuration(text);
   }
 
-  /** Original limit text before conversion to a time component, or null if unavailable. */
+  /**
+   * Returns the elapsed time limit for the attempt, including calendar units.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredAttemptAbsoluteDurationLimit() {
@@ -362,7 +370,11 @@ public final class LimitConditions implements Serializable {
     attemptExperiencedDurationLimit = DurationIso8601Deserializer.parseDuration(text);
   }
 
-  /** Original limit text before conversion to a time component, or null if unavailable. */
+  /**
+   * Returns the active time limit for the attempt, including calendar units.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredAttemptExperiencedDurationLimit() {
@@ -375,7 +387,11 @@ public final class LimitConditions implements Serializable {
     activityAbsoluteDurationLimit = DurationIso8601Deserializer.parseDuration(text);
   }
 
-  /** Original limit text before conversion to a time component, or null if unavailable. */
+  /**
+   * Returns the elapsed time limit for the activity, including calendar units.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredActivityAbsoluteDurationLimit() {
@@ -388,7 +404,11 @@ public final class LimitConditions implements Serializable {
     activityExperiencedDurationLimit = DurationIso8601Deserializer.parseDuration(text);
   }
 
-  /** Original limit text before conversion to a time component, or null if unavailable. */
+  /**
+   * Returns the active time limit for the activity, including calendar units.
+   *
+   * @return the original text, or null if unavailable
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public String getAuthoredActivityExperiencedDurationLimit() {

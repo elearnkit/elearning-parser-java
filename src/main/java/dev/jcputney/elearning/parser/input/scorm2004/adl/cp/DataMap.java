@@ -119,28 +119,44 @@ public final class DataMap implements Serializable {
     this.writeSharedData = writeSharedData;
   }
 
-  /** Authored permission, or null for an omitted attribute. */
+  /**
+   * Authored permission, or null for an omitted attribute.
+   *
+   * @return the explicit read flag, or null if omitted
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public Boolean getAuthoredReadSharedData() {
     return readSharedData;
   }
 
-  /** Effective fourth-edition permission for this map. */
+  /**
+   * Effective fourth-edition permission for this map.
+   *
+   * @return true if read access is granted or the flag is omitted
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public boolean isEffectiveReadSharedData() {
     return isReadSharedData();
   }
 
-  /** Authored permission, or null for an omitted attribute. */
+  /**
+   * Authored permission, or null for an omitted attribute.
+   *
+   * @return the explicit write flag, or null if omitted
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public Boolean getAuthoredWriteSharedData() {
     return writeSharedData;
   }
 
-  /** Effective fourth-edition permission for this map. */
+  /**
+   * Effective fourth-edition permission for this map.
+   *
+   * @return true if write access is granted or the flag is omitted
+   */
   @JsonView(FourthEdition.class)
   @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   public boolean isEffectiveWriteSharedData() {

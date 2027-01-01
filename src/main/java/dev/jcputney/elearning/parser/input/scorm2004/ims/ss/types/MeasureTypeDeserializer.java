@@ -42,7 +42,12 @@ public final class MeasureTypeDeserializer extends JsonDeserializer<MeasureType>
     return parse(p.getValueAsString());
   }
 
-  /** Apply the existing nullable measure conversion to a retained attribute. */
+  /**
+   * Apply the existing nullable measure conversion to a retained attribute.
+   *
+   * @param rawValue decimal text, possibly surrounded by whitespace
+   * @return the measure, or null for missing, blank, malformed or out-of-range input
+   */
   public static MeasureType parse(String rawValue) {
     if (rawValue == null) {
       return null;
