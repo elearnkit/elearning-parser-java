@@ -11,11 +11,17 @@
 package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.rollup;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import java.util.List;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -46,6 +52,9 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RollupRules implements Serializable {
 
+  /** Objective weight before rounding to double precision. */
+  private String authoredObjectiveMeasureWeight;
+
   /**
    * A list of individual rollup rules that define specific conditions and actions for aggregating
    * completion and satisfaction statuses from child activities. Each rollup rule specifies
@@ -64,6 +73,7 @@ public final class RollupRules implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("rollupObjectiveSatisfied")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean rollupObjectiveSatisfied = true;
 
   /**
@@ -75,6 +85,7 @@ public final class RollupRules implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("rollupProgressCompletion")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean rollupProgressCompletion = true;
 
   /**
@@ -187,8 +198,27 @@ public final class RollupRules implements Serializable {
    *
    * @param objectiveMeasureWeight a double value representing the weight of the objective measure
    */
+  @JsonIgnore
   public void setObjectiveMeasureWeight(double objectiveMeasureWeight) {
+    authoredObjectiveMeasureWeight = null;
     this.objectiveMeasureWeight = objectiveMeasureWeight;
+  }
+
+  /**
+   * Returns the objective weight before rounding to double precision.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredObjectiveMeasureWeight() {
+    return authoredObjectiveMeasureWeight;
+  }
+
+  @JsonSetter("objectiveMeasureWeight")
+  private void readObjectiveMeasureWeight(String text) {
+    setObjectiveMeasureWeight(Double.parseDouble(text));
+    authoredObjectiveMeasureWeight = text;
   }
 
   @Override

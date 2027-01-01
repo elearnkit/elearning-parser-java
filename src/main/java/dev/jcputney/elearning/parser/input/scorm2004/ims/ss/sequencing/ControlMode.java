@@ -13,7 +13,9 @@ package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -54,6 +56,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("choice")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean choice = true;
 
   /**
@@ -65,6 +68,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("choiceExit")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean choiceExit = true;
 
   /**
@@ -77,6 +81,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("flow")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean flow = false;
 
   /**
@@ -89,6 +94,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("forwardOnly")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean forwardOnly = false;
 
   /**
@@ -100,6 +106,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("useCurrentAttemptObjectiveInfo")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean useCurrentAttemptObjectiveInfo = true;
 
   /**
@@ -111,6 +118,7 @@ public final class ControlMode implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("useCurrentAttemptProgressInfo")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean useCurrentAttemptProgressInfo = true;
 
   /**

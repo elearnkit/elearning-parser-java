@@ -12,8 +12,10 @@ package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.rollup;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
 import java.io.Serializable;
 import java.util.List;
@@ -49,7 +51,7 @@ public final class RollupConditions implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("conditionCombination")
-  private String conditionCombination = "any";
+  private String conditionCombination;
 
   /**
    * Default constructor for the RollupConditions class.
@@ -93,7 +95,7 @@ public final class RollupConditions implements Serializable {
    * @return a string representing the logical combination of rollup conditions.
    */
   public String getConditionCombination() {
-    return this.conditionCombination;
+    return conditionCombination == null ? "any" : conditionCombination;
   }
 
   /**
@@ -106,6 +108,28 @@ public final class RollupConditions implements Serializable {
    */
   public void setConditionCombination(String conditionCombination) {
     this.conditionCombination = conditionCombination;
+  }
+
+  /**
+   * Authored combination, or null for an omitted attribute.
+   *
+   * @return the declared combination, or null when the attribute is absent
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredConditionCombination() {
+    return conditionCombination;
+  }
+
+  /**
+   * Combination for this rule family in SCORM 2004 fourth edition.
+   *
+   * @return the declared combination, defaulting to {@code any}
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getEffectiveConditionCombination() {
+    return conditionCombination == null ? "any" : conditionCombination;
   }
 
   @Override

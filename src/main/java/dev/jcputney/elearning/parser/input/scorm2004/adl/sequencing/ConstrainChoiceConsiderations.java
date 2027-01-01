@@ -13,7 +13,9 @@ package dev.jcputney.elearning.parser.input.scorm2004.adl.sequencing;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -38,6 +40,7 @@ public final class ConstrainChoiceConsiderations implements Serializable {
    */
   @JacksonXmlProperty(localName = "preventActivation", isAttribute = true)
   @JsonProperty("preventActivation")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean preventActivation = false;
 
   /**
@@ -45,6 +48,7 @@ public final class ConstrainChoiceConsiderations implements Serializable {
    */
   @JacksonXmlProperty(localName = "constrainChoice", isAttribute = true)
   @JsonProperty("constrainChoice")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean constrainChoice = false;
 
   /**

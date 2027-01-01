@@ -20,6 +20,7 @@ import dev.jcputney.elearning.parser.exception.ModuleParsingException;
 import dev.jcputney.elearning.parser.impl.access.LocalFileAccess;
 import dev.jcputney.elearning.parser.impl.access.ZipFileAccess;
 import dev.jcputney.elearning.parser.impl.factory.DefaultModuleParserFactory;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.output.ModuleMetadata;
 import dev.jcputney.elearning.parser.output.metadata.aicc.AiccMetadata;
 import dev.jcputney.elearning.parser.output.metadata.cmi5.Cmi5Metadata;
@@ -53,9 +54,21 @@ public final class ParserSpecAdapter {
       .enable(JsonNodeFeature.WRITE_PROPERTIES_SORTED)
       .build();
 
+  private static final ObjectMapper LEGACY = withView(Object.class);
+  private static final ObjectMapper FOURTH = withView(FourthEdition.class);
+
+  private static ObjectMapper withView(Class<?> view) {
+    return FULL.copy().setConfig(FULL.getSerializationConfig().withView(view));
+  }
+
+  private static ObjectNode fullTree(ParseResult<?> result) {
+    var view = FourthEdition.viewFor(result.metadata().getModuleEditionType());
+    return (view == FourthEdition.class ? FOURTH : LEGACY).valueToTree(result);
+  }
+
   /** Encode a parsed result with the same tree conversion and ordering as protocol 4. */
   public static String fullJsonForBenchmark(ParseResult<?> result) throws IOException {
-    return FULL.writeValueAsString(FULL.valueToTree(result));
+    return FULL.writeValueAsString(fullTree(result));
   }
 
   private ParserSpecAdapter() {
@@ -149,7 +162,7 @@ public final class ParserSpecAdapter {
   private static ObjectNode metadata(FileAccess files, int protocol) throws ModuleException {
     var result = new DefaultModuleParserFactory(files).getParser().parseAndValidate();
     if (protocol == 4) {
-      return FULL.valueToTree(result);
+      return fullTree(result);
     }
     var metadata = result.metadata();
     ObjectNode out = JSON.createObjectNode();

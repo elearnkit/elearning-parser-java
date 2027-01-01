@@ -12,7 +12,11 @@ package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.objective;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -26,6 +30,9 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
  */
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class Scorm2004ObjectiveMapping implements Serializable {
+
+  /** Target objective identifier before URI normalization. */
+  private String authoredTargetObjectiveID;
 
   /**
    * The unique identifier for the target global objective that this local objective is mapped to.
@@ -48,6 +55,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("readSatisfiedStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readSatisfiedStatus = true;
 
   /**
@@ -60,6 +68,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("readNormalizedMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readNormalizedMeasure = true;
 
   /**
@@ -73,6 +82,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("writeSatisfiedStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeSatisfiedStatus = false;
 
   /**
@@ -85,6 +95,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("writeNormalizedMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeNormalizedMeasure = false;
 
   /**
@@ -100,6 +111,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("readCompletionStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readCompletionStatus = true;
 
   /**
@@ -115,6 +127,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("writeCompletionStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeCompletionStatus = false;
 
   /**
@@ -169,6 +182,7 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    * @param targetObjectiveID the target objective identifier to be set
    */
   public void setTargetObjectiveID(String targetObjectiveID) {
+    authoredTargetObjectiveID = null;
     this.targetObjectiveID = targetObjectiveID;
   }
 
@@ -288,6 +302,28 @@ public final class Scorm2004ObjectiveMapping implements Serializable {
    */
   public void setWriteCompletionStatus(boolean writeCompletionStatus) {
     this.writeCompletionStatus = writeCompletionStatus;
+  }
+
+  /**
+   * Returns the target objective identifier before URI normalization.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredTargetObjectiveID() {
+    return authoredTargetObjectiveID;
+  }
+
+  /**
+   * Bind the source text together with its legacy value during namespace restoration.
+   *
+   * @param text decoded target identifier attribute, or null if omitted
+   * @param value normalized identifier used by the legacy mapping API
+   */
+  public void bindTargetObjectiveID(String text, String value) {
+    authoredTargetObjectiveID = text;
+    targetObjectiveID = value;
   }
 
   @Override

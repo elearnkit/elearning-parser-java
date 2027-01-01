@@ -11,11 +11,14 @@
 package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.ConditionOperatorType;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.MeasureType;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.MeasureTypeDeserializer;
@@ -34,6 +37,9 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RuleCondition implements Serializable {
 
+  /** Rule threshold before numeric conversion. */
+  private String authoredMeasureThreshold;
+
   /**
    * The identifier of a specific objective to which this condition applies. This attribute
    * references an objective that must meet the specified condition.
@@ -48,7 +54,6 @@ public final class RuleCondition implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonSerialize(using = MeasureTypeSerializer.class)
-  @JsonDeserialize(using = MeasureTypeDeserializer.class)
   @JsonProperty("measureThreshold")
   private MeasureType measureThreshold;
 
@@ -138,7 +143,9 @@ public final class RuleCondition implements Serializable {
    *
    * @param measureThreshold the measure threshold of type MeasureType to set
    */
+  @JsonIgnore
   public void setMeasureThreshold(MeasureType measureThreshold) {
+    authoredMeasureThreshold = null;
     this.measureThreshold = measureThreshold;
   }
 
@@ -181,6 +188,23 @@ public final class RuleCondition implements Serializable {
    */
   public void setCondition(SequencingRuleConditionType condition) {
     this.condition = condition;
+  }
+
+  /**
+   * Returns the rule threshold before numeric conversion.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredMeasureThreshold() {
+    return authoredMeasureThreshold;
+  }
+
+  @JsonSetter("measureThreshold")
+  private void readMeasureThreshold(String text) {
+    setMeasureThreshold(MeasureTypeDeserializer.parse(text));
+    authoredMeasureThreshold = text;
   }
 
   @Override

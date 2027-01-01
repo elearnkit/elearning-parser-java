@@ -96,7 +96,7 @@ try(ZipFileAccess access = new ZipFileAccess("path/to/module.zip")) {
   A later activity cannot supply a missing launch URL for the first.
   `XapiMetadata.getLocalizedLaunches()` maps first-activity launch alternatives by language.
   `TincanActivity.getExtensions()` exposes optional text values declared using the
-  [eLearnKit extension convention](https://github.com/elearnkit/elearning-parser-spec/blob/18a0cb26541ab2b2a072f55dd43adff56cfa0acd/specification/contract.md).
+  [eLearnKit extension convention](https://github.com/elearnkit/elearning-parser-spec/blob/ae75010a365763229aa5057aa0e670d1ee75cb2a/specification/contract.md).
 
 Both SCORM editions load external metadata even when resource file checks are disabled (the
 default). Enable checks with `-Delearning.parser.validateFileExists=true`. A file without an
@@ -235,6 +235,37 @@ detector.registerPlugin(new ModuleTypeDetectorPlugin() {
 DefaultModuleParserFactory factory = new DefaultModuleParserFactory(fileAccess, detector);
 factory.registerParser(ModuleType.CUSTOM, CustomModuleParser::new);
 ```
+
+### SCORM 2004 fourth-edition attributes
+
+Check `result.metadata().getModuleEditionType()` before using fourth-edition
+defaults. For mapped targets use `isEffectiveWriteSharedData()` and
+`isEffectiveReadSharedData()`. Each rule group exposes
+`getEffectiveConditionCombination()`. The corresponding `getAuthored…()`
+methods return null for omitted attributes. Use
+`getAuthoredAttemptAbsoluteDurationLimit()` for calendar text immediately
+after parsing. Calling a duration setter clears the original text for that limit.
+Existing getters retain the legacy defaults and time component.
+
+SCORM 2004 sequencing flags accept both XML boolean spellings (`0`/`1`
+and `false`/`true`) in local and collection definitions. Rollup decimal
+getters ignore surrounding XML whitespace. The fourth-edition authored
+getters retain that whitespace and trailing zeros.
+
+When serializing with Jackson, select
+`FourthEdition.viewFor(result.metadata().getModuleEditionType())` with
+`writerWithView` and keep default view inclusion enabled. Use `Object.class`
+for the legacy shape. Without an active view Jackson includes all properties
+regardless of edition.
+
+Draft 10 adds nullable authored strings for the original threshold text,
+decimal controls and objective map targets. The nullable boolean
+`authoredCompletedByMeasure` distinguishes false from omission. Use
+`authoredTargetObjectiveID` for exact identity. Only IMS maps supply
+satisfaction and normalized measure. Only ADL maps supply completion, progress
+and score fields. Keep local and referenced groups separate, including empty
+objects. See the parser specification's `specification/contract.md` for the
+field map and `runner/draft9.py` for the previous wire shape.
 
 ## Validation and error handling
 

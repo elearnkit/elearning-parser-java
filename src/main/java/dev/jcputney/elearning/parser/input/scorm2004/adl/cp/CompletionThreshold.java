@@ -11,15 +11,19 @@
 package dev.jcputney.elearning.parser.input.scorm2004.adl.cp;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
 import dev.jcputney.elearning.parser.input.common.PercentType;
-import dev.jcputney.elearning.parser.input.common.PercentTypeDeserializer;
 import dev.jcputney.elearning.parser.input.common.PercentTypeSerializer;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.MeasureType;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.MeasureTypeDeserializer;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.MeasureTypeSerializer;
@@ -37,13 +41,21 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class CompletionThreshold implements Serializable {
 
+  /** Minimum progress measure before decimal conversion. */
+  private String authoredMinProgressMeasure;
+  /** Progress weight with its original decimal precision. */
+  private String authoredProgressWeight;
+  /** Explicit completion flag before applying the default. */
+  private Boolean authoredCompletedByMeasure;
+  /** Legacy threshold element text before trimming. */
+  private String authoredText;
+
   /**
    * Defines the minimum progress measure for the content to be marked complete. The value should be
    * between -1.0 and 1.0, representing the fraction of content that must be completed.
    */
   @JacksonXmlProperty(isAttribute = true, localName = "minProgressMeasure")
   @JsonSerialize(using = MeasureTypeSerializer.class)
-  @JsonDeserialize(using = MeasureTypeDeserializer.class)
   @JsonProperty("minProgressMeasure")
   private MeasureType minProgressMeasure = new MeasureType(BigDecimal.ONE);
 
@@ -53,7 +65,6 @@ public final class CompletionThreshold implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "progressWeight")
   @JsonSerialize(using = PercentTypeSerializer.class)
-  @JsonDeserialize(using = PercentTypeDeserializer.class)
   @JsonProperty("progressWeight")
   private PercentType progressWeight = new PercentType(BigDecimal.ONE);
 
@@ -63,6 +74,7 @@ public final class CompletionThreshold implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "completedByMeasure")
   @JsonProperty("completedByMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private Boolean completedByMeasure = false;
 
   /**
@@ -101,6 +113,12 @@ public final class CompletionThreshold implements Serializable {
     if (text == null || text.isBlank()) {
       return;
     }
+    authoredText = text;
+    // Attribute declarations take precedence over the legacy scalar form.
+    if (authoredCompletedByMeasure != null || authoredMinProgressMeasure != null
+        || authoredProgressWeight != null) {
+      return;
+    }
     String decimal = text.trim();
     if (!decimal.matches("[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)")) {
       throw new IllegalArgumentException("Expected a decimal completion threshold");
@@ -125,10 +143,12 @@ public final class CompletionThreshold implements Serializable {
    * @param minProgressMeasure the minimum progress measure to be set, represented as a
    * {@code MeasureType}
    */
+  @JsonIgnore
   public void setMinProgressMeasure(MeasureType minProgressMeasure) {
     if (minProgressMeasure == null) {
       return;
     }
+    authoredMinProgressMeasure = null;
     this.minProgressMeasure = minProgressMeasure;
   }
 
@@ -136,7 +156,7 @@ public final class CompletionThreshold implements Serializable {
    * Retrieves the progress weight associated with the completion threshold.
    *
    * @return the progress weight as a {@code PercentType} instance, representing a percentage value
-   * between 0 and 1 inclusive.
+   * between 0 and 1 inclusive, or null if cleared.
    */
   public PercentType getProgressWeight() {
     return this.progressWeight;
@@ -146,10 +166,11 @@ public final class CompletionThreshold implements Serializable {
    * Sets the progress weight for the completion threshold. The progress weight is represented as a
    * percentage value between 0 and 1, inclusive.
    *
-   * @param progressWeight the progress weight to be assigned, represented as a {@code PercentType}.
-   * Must be a value between 0 and 1; otherwise, an exception will be thrown.
+   * @param progressWeight the new weight, or null to clear it
    */
+  @JsonIgnore
   public void setProgressWeight(PercentType progressWeight) {
+    authoredProgressWeight = null;
     this.progressWeight = progressWeight;
   }
 
@@ -171,7 +192,64 @@ public final class CompletionThreshold implements Serializable {
    * {@code false}.
    */
   public void setCompletedByMeasure(Boolean completedByMeasure) {
+    authoredCompletedByMeasure = completedByMeasure;
     this.completedByMeasure = completedByMeasure;
+  }
+
+  /**
+   * Returns the minimum progress measure before decimal conversion.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredMinProgressMeasure() {
+    return authoredMinProgressMeasure;
+  }
+
+  @JsonSetter("minProgressMeasure")
+  private void readMinProgressMeasure(String text) {
+    setMinProgressMeasure(MeasureTypeDeserializer.parse(text));
+    authoredMinProgressMeasure = text;
+  }
+
+  /**
+   * Returns the progress weight with its original decimal precision.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredProgressWeight() {
+    return authoredProgressWeight;
+  }
+
+  @JsonSetter("progressWeight")
+  private void readProgressWeight(String text) {
+    setProgressWeight(text == null ? null : PercentType.parse(text));
+    authoredProgressWeight = text;
+  }
+
+  /**
+   * Returns the explicit completion flag before applying the default.
+   *
+   * @return the declared flag, or null if omitted
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public Boolean getAuthoredCompletedByMeasure() {
+    return authoredCompletedByMeasure;
+  }
+
+  /**
+   * Returns the legacy threshold element text before trimming.
+   *
+   * @return the original text, or null if unavailable
+   */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredText() {
+    return authoredText;
   }
 
   @Override
