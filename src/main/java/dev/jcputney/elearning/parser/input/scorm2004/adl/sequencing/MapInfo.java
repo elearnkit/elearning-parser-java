@@ -12,7 +12,11 @@ package dev.jcputney.elearning.parser.input.scorm2004.adl.sequencing;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -40,6 +44,8 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class MapInfo implements Serializable {
 
+  private String authoredTargetObjectiveID;
+
   /**
    * The unique identifier for the target objective in the LMS that this objective is mapped to.
    * This enables global tracking of the objective’s completion and satisfaction status.
@@ -54,6 +60,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "readRawScore")
   @JsonProperty("readRawScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readRawScore = true;
 
   /**
@@ -62,6 +69,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "readMinScore")
   @JsonProperty("readMinScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readMinScore = true;
 
   /**
@@ -70,6 +78,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "readMaxScore")
   @JsonProperty("readMaxScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readMaxScore = true;
 
   /**
@@ -78,6 +87,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "readCompletionStatus")
   @JsonProperty("readCompletionStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readCompletionStatus = true;
 
   /**
@@ -86,6 +96,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "readProgressMeasure")
   @JsonProperty("readProgressMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean readProgressMeasure = true;
 
   /**
@@ -94,6 +105,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "writeRawScore")
   @JsonProperty("writeRawScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeRawScore = false;
 
   /**
@@ -102,6 +114,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "writeMinScore")
   @JsonProperty("writeMinScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeMinScore = false;
 
   /**
@@ -110,6 +123,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "writeMaxScore")
   @JsonProperty("writeMaxScore")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeMaxScore = false;
 
   /**
@@ -118,6 +132,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "writeCompletionStatus")
   @JsonProperty("writeCompletionStatus")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeCompletionStatus = false;
 
   /**
@@ -126,6 +141,7 @@ public final class MapInfo implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true, localName = "writeProgressMeasure")
   @JsonProperty("writeProgressMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean writeProgressMeasure = false;
 
   /**
@@ -151,6 +167,7 @@ public final class MapInfo implements Serializable {
    * @param targetObjectiveID the target objective ID to be set, represented as a string
    */
   public void setTargetObjectiveID(String targetObjectiveID) {
+    authoredTargetObjectiveID = null;
     this.targetObjectiveID = targetObjectiveID;
   }
 
@@ -345,6 +362,19 @@ public final class MapInfo implements Serializable {
    */
   public void setWriteProgressMeasure(boolean writeProgressMeasure) {
     this.writeProgressMeasure = writeProgressMeasure;
+  }
+
+  /** Decoded source value before projection, or null when omitted. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredTargetObjectiveID() {
+    return authoredTargetObjectiveID;
+  }
+
+  /** Bind the source text together with its legacy value during namespace restoration. */
+  public void bindTargetObjectiveID(String text, String value) {
+    authoredTargetObjectiveID = text;
+    targetObjectiveID = value;
   }
 
   @Override

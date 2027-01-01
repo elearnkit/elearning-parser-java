@@ -264,16 +264,14 @@ final class Scorm2004ManifestBinding {
     Element minNormalizedMeasure = firstDirectChild(objectiveElement, IMSSS.NAMESPACE_URI,
         "minNormalizedMeasure");
     if (minNormalizedMeasure != null) {
-      String value = minNormalizedMeasure
-          .getTextContent()
-          .trim();
-      if (!value.isEmpty()) {
-        try {
-          objective.setMinNormalizedMeasure(Double.valueOf(value));
-        } catch (NumberFormatException ignored) {
-          // Minimum normalized measure remains null as default.
-        }
+      String text = minNormalizedMeasure.getTextContent();
+      Double value = null;
+      try {
+        value = Double.valueOf(text.trim());
+      } catch (NumberFormatException ignored) {
+        // Retain invalid input alongside the null legacy projection.
       }
+      objective.bindMinNormalizedMeasure(text, value);
     }
 
     List<Scorm2004ObjectiveMapping> mapInfo = directChildren(objectiveElement,
@@ -289,7 +287,9 @@ final class Scorm2004ManifestBinding {
 
   private static Scorm2004ObjectiveMapping parseImsMapInfo(Element mapInfoElement) {
     Scorm2004ObjectiveMapping mapping = new Scorm2004ObjectiveMapping();
-    mapping.setTargetObjectiveID(normalizeTargetObjectiveId(
+    String target = mapInfoElement.hasAttribute("targetObjectiveID")
+        ? mapInfoElement.getAttribute("targetObjectiveID") : null;
+    mapping.bindTargetObjectiveID(target, normalizeTargetObjectiveId(
         optionalAttribute(mapInfoElement, "targetObjectiveID")));
     setBooleanAttribute(mapInfoElement, "readSatisfiedStatus", mapping::setReadSatisfiedStatus);
     setBooleanAttribute(mapInfoElement, "readNormalizedMeasure",
@@ -337,7 +337,9 @@ final class Scorm2004ManifestBinding {
 
   private static MapInfo parseAdlMapInfo(Element mapInfoElement) {
     MapInfo mapInfo = new MapInfo();
-    mapInfo.setTargetObjectiveID(normalizeTargetObjectiveId(
+    String target = mapInfoElement.hasAttribute("targetObjectiveID")
+        ? mapInfoElement.getAttribute("targetObjectiveID") : null;
+    mapInfo.bindTargetObjectiveID(target, normalizeTargetObjectiveId(
         optionalAttribute(mapInfoElement, "targetObjectiveID")));
     setBooleanAttribute(mapInfoElement, "readRawScore", mapInfo::setReadRawScore);
     setBooleanAttribute(mapInfoElement, "readMinScore", mapInfo::setReadMinScore);
@@ -368,7 +370,7 @@ final class Scorm2004ManifestBinding {
       Consumer<Boolean> setter) {
     String value = optionalAttribute(element, attributeName);
     if (value != null) {
-      setter.accept(Boolean.parseBoolean(value));
+      setter.accept("1".equals(value) || Boolean.parseBoolean(value));
     }
   }
 

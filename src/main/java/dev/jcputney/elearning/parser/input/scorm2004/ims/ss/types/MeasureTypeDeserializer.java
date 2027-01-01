@@ -39,7 +39,11 @@ public final class MeasureTypeDeserializer extends JsonDeserializer<MeasureType>
    */
   @Override
   public MeasureType deserialize(JsonParser p, DeserializationContext context) throws IOException {
-    String rawValue = p.getValueAsString();
+    return parse(p.getValueAsString());
+  }
+
+  /** Apply the existing nullable measure conversion to a retained attribute. */
+  public static MeasureType parse(String rawValue) {
     if (rawValue == null) {
       return null;
     }

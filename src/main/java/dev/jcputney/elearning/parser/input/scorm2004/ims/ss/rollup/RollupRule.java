@@ -11,13 +11,15 @@
 package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.rollup;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import dev.jcputney.elearning.parser.input.common.PercentType;
-import dev.jcputney.elearning.parser.input.common.PercentTypeDeserializer;
 import dev.jcputney.elearning.parser.input.common.PercentTypeSerializer;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.ChildActivitySet;
 import java.io.Serializable;
@@ -31,6 +33,8 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
  */
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class RollupRule implements Serializable {
+
+  private String authoredMinimumPercent;
 
   /**
    * The conditions that must be met for the rollup rule to apply. These conditions specify criteria
@@ -76,7 +80,6 @@ public final class RollupRule implements Serializable {
    * <p>Defaults to <code>0.0</code> and is represented as a decimal between 0 and 1.</p>
    */
   @JacksonXmlProperty(isAttribute = true)
-  @JsonDeserialize(using = PercentTypeDeserializer.class)
   @JsonSerialize(using = PercentTypeSerializer.class)
   @JsonProperty("minimumPercent")
   private PercentType minimumPercent = new PercentType(BigDecimal.ZERO);
@@ -198,8 +201,23 @@ public final class RollupRule implements Serializable {
    * @param minimumPercent the {@link PercentType} object representing the minimum percentage value
    * to set.
    */
+  @JsonIgnore
   public void setMinimumPercent(PercentType minimumPercent) {
+    authoredMinimumPercent = null;
     this.minimumPercent = minimumPercent;
+  }
+
+  /** Decoded source value before projection, or null when omitted. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredMinimumPercent() {
+    return authoredMinimumPercent;
+  }
+
+  @JsonSetter("minimumPercent")
+  private void readMinimumPercent(String text) {
+    setMinimumPercent(PercentType.parse(text.trim()));
+    authoredMinimumPercent = text;
   }
 
   @Override

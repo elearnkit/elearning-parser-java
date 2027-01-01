@@ -13,7 +13,9 @@ package dev.jcputney.elearning.parser.input.scorm2004.adl.sequencing;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import dev.jcputney.elearning.parser.input.scorm2004.adl.types.RollupConsiderationType;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -69,6 +71,7 @@ public final class RollupConsiderations implements Serializable {
    */
   @JacksonXmlProperty(localName = "measureSatisfactionIfActive", isAttribute = true)
   @JsonProperty("measureSatisfactionIfActive")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private boolean measureSatisfactionIfActive = true;
 
   /**

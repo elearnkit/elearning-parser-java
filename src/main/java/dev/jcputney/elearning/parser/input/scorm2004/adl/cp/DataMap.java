@@ -13,7 +13,11 @@ package dev.jcputney.elearning.parser.input.scorm2004.adl.cp;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -37,14 +41,16 @@ public final class DataMap implements Serializable {
    */
   @JacksonXmlProperty(localName = "readSharedData", isAttribute = true)
   @JsonProperty("readSharedData")
-  private boolean readSharedData = true;
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
+  private Boolean readSharedData;
 
   /**
    * Indicates if shared data is writable.
    */
   @JacksonXmlProperty(localName = "writeSharedData", isAttribute = true)
   @JsonProperty("writeSharedData")
-  private boolean writeSharedData = false;
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
+  private Boolean writeSharedData;
 
   /**
    * Default constructor for the DataMap class.
@@ -81,7 +87,7 @@ public final class DataMap implements Serializable {
    * @return true if shared data is readable, otherwise false
    */
   public boolean isReadSharedData() {
-    return this.readSharedData;
+    return readSharedData == null || readSharedData;
   }
 
   /**
@@ -100,7 +106,7 @@ public final class DataMap implements Serializable {
    * @return true if shared data is writable, otherwise false
    */
   public boolean isWriteSharedData() {
-    return this.writeSharedData;
+    return Boolean.TRUE.equals(writeSharedData);
   }
 
   /**
@@ -111,6 +117,34 @@ public final class DataMap implements Serializable {
    */
   public void setWriteSharedData(boolean writeSharedData) {
     this.writeSharedData = writeSharedData;
+  }
+
+  /** Authored permission, or null for an omitted attribute. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public Boolean getAuthoredReadSharedData() {
+    return readSharedData;
+  }
+
+  /** Effective fourth-edition permission for this map. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public boolean isEffectiveReadSharedData() {
+    return isReadSharedData();
+  }
+
+  /** Authored permission, or null for an omitted attribute. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public Boolean getAuthoredWriteSharedData() {
+    return writeSharedData;
+  }
+
+  /** Effective fourth-edition permission for this map. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public boolean isEffectiveWriteSharedData() {
+    return writeSharedData == null || writeSharedData;
   }
 
   @Override

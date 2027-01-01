@@ -236,6 +236,37 @@ DefaultModuleParserFactory factory = new DefaultModuleParserFactory(fileAccess, 
 factory.registerParser(ModuleType.CUSTOM, CustomModuleParser::new);
 ```
 
+### SCORM 2004 fourth-edition attributes
+
+Check `result.metadata().getModuleEditionType()` before using fourth-edition
+defaults. For mapped targets use `isEffectiveWriteSharedData()` and
+`isEffectiveReadSharedData()`. Each rule group exposes
+`getEffectiveConditionCombination()`. The corresponding `getAuthored…()`
+methods return null for omitted attributes. Use
+`getAuthoredAttemptAbsoluteDurationLimit()` for calendar text immediately
+after parsing. Calling a duration setter clears the original text for that limit.
+Existing getters retain the legacy defaults and time component.
+
+SCORM 2004 sequencing flags accept both XML boolean spellings (`0`/`1`
+and `false`/`true`) in local and collection definitions. Rollup decimal
+getters ignore surrounding XML whitespace. The fourth-edition authored
+getters retain that whitespace and trailing zeros.
+
+When serializing with Jackson, select
+`FourthEdition.viewFor(result.metadata().getModuleEditionType())` with
+`writerWithView` and keep default view inclusion enabled. Use `Object.class`
+for the legacy shape. Without an active view Jackson includes all properties
+regardless of edition.
+
+Draft 10 adds nullable authored strings for the original threshold text,
+decimal controls and objective map targets. The nullable boolean
+`authoredCompletedByMeasure` distinguishes false from omission. Use
+`authoredTargetObjectiveID` for exact identity. Only IMS maps supply
+satisfaction and normalized measure. Only ADL maps supply completion, progress
+and score fields. Keep local and referenced groups separate, including empty
+objects. See the parser specification's `specification/contract.md` for the
+field map and `runner/draft9.py` for the previous wire shape.
+
 ## Validation and error handling
 
 - Exceptions are typed to help you distinguish detection, manifest, and parsing failures.

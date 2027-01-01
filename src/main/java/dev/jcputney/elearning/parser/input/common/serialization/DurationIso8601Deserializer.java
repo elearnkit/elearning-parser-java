@@ -62,7 +62,11 @@ public class DurationIso8601Deserializer extends JsonDeserializer<Duration> {
       throw new IllegalArgumentException("JsonParser cannot be null");
     }
 
-    String durationString = parser.getText();
+    return parseDuration(parser.getText());
+  }
+
+  /** Parse the legacy time component while allowing callers to retain the original text. */
+  public static Duration parseDuration(String durationString) throws IOException {
     if (StringUtils.isEmpty(durationString)) {
       return Duration.ZERO;
     }

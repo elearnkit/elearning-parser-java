@@ -13,8 +13,10 @@ package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
 import dev.jcputney.elearning.parser.input.scorm2004.ims.ss.types.ConditionCombinationType;
 import java.io.Serializable;
@@ -42,12 +44,12 @@ public final class RuleConditions implements Serializable {
   @JacksonXmlProperty(localName = "ruleCondition", namespace = IMSSS.NAMESPACE_URI)
   private List<RuleCondition> ruleConditionList;
   /**
-   * Specifies the combination type for conditions in this rollup rule. Determines whether all
+   * Specifies the combination type for conditions in this sequencing rule. Determines whether all
    * conditions must be met ("all") or if any single condition is sufficient ("any").
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("conditionCombination")
-  private ConditionCombinationType conditionCombination = ConditionCombinationType.ANY;
+  private ConditionCombinationType conditionCombination;
 
   /**
    * Default constructor for the RuleConditions class.
@@ -93,7 +95,7 @@ public final class RuleConditions implements Serializable {
    * which could be {@code ALL}, {@code ANY}, or {@code UNKNOWN}.
    */
   public ConditionCombinationType getConditionCombination() {
-    return this.conditionCombination;
+    return conditionCombination == null ? ConditionCombinationType.ANY : conditionCombination;
   }
 
   /**
@@ -107,6 +109,20 @@ public final class RuleConditions implements Serializable {
    */
   public void setConditionCombination(ConditionCombinationType conditionCombination) {
     this.conditionCombination = conditionCombination;
+  }
+
+  /** Authored combination, or null for an omitted attribute. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public ConditionCombinationType getAuthoredConditionCombination() {
+    return conditionCombination;
+  }
+
+  /** Combination for this rule family in SCORM 2004 fourth edition. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public ConditionCombinationType getEffectiveConditionCombination() {
+    return conditionCombination == null ? ConditionCombinationType.ALL : conditionCombination;
   }
 
   @Override

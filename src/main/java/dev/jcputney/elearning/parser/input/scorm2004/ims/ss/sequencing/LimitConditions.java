@@ -11,13 +11,18 @@
 package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.sequencing;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import dev.jcputney.elearning.parser.input.common.serialization.DurationIso8601Deserializer;
 import dev.jcputney.elearning.parser.input.common.serialization.InstantDeserializer;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
@@ -71,9 +76,9 @@ public final class LimitConditions implements Serializable {
    * <p>Represented as a {@link Duration} parsed from an ISO 8601 string.</p>
    */
   @JacksonXmlProperty(isAttribute = true)
-  @JsonDeserialize(using = DurationIso8601Deserializer.class)
   @JsonProperty("attemptAbsoluteDurationLimit")
   private Duration attemptAbsoluteDurationLimit;
+  private String authoredAttemptAbsoluteDurationLimit;
 
   /**
    * The experienced duration limit for an attempt, represented as an ISO 8601 duration. This
@@ -86,9 +91,9 @@ public final class LimitConditions implements Serializable {
    * <p>Represented as a {@link Duration} parsed from an ISO 8601 string.</p>
    */
   @JacksonXmlProperty(isAttribute = true)
-  @JsonDeserialize(using = DurationIso8601Deserializer.class)
   @JsonProperty("attemptExperiencedDurationLimit")
   private Duration attemptExperiencedDurationLimit;
+  private String authoredAttemptExperiencedDurationLimit;
 
   /**
    * The absolute duration limit for the entire activity, represented as an ISO 8601 duration. This
@@ -100,9 +105,9 @@ public final class LimitConditions implements Serializable {
    * <p>Represented as a {@link Duration} parsed from an ISO 8601 string.</p>
    */
   @JacksonXmlProperty(isAttribute = true)
-  @JsonDeserialize(using = DurationIso8601Deserializer.class)
   @JsonProperty("activityAbsoluteDurationLimit")
   private Duration activityAbsoluteDurationLimit;
+  private String authoredActivityAbsoluteDurationLimit;
 
   /**
    * The experienced duration limit for the activity, represented as an ISO 8601 duration. This
@@ -115,9 +120,9 @@ public final class LimitConditions implements Serializable {
    * <p>Represented as a {@link Duration} parsed from an ISO 8601 string.</p>
    */
   @JacksonXmlProperty(isAttribute = true)
-  @JsonDeserialize(using = DurationIso8601Deserializer.class)
   @JsonProperty("activityExperiencedDurationLimit")
   private Duration activityExperiencedDurationLimit;
+  private String authoredActivityExperiencedDurationLimit;
 
   /**
    * Specifies a start time for the activity as an ISO 8601 date-time (e.g.,
@@ -220,7 +225,9 @@ public final class LimitConditions implements Serializable {
    * @param attemptAbsoluteDurationLimit the absolute duration limit for an attempt as a
    * {@link Duration}, or null to indicate no limit is set.
    */
+  @JsonIgnore
   public void setAttemptAbsoluteDurationLimit(Duration attemptAbsoluteDurationLimit) {
+    authoredAttemptAbsoluteDurationLimit = null;
     this.attemptAbsoluteDurationLimit = attemptAbsoluteDurationLimit;
   }
 
@@ -242,7 +249,9 @@ public final class LimitConditions implements Serializable {
    * @param attemptExperiencedDurationLimit the experienced duration limit for an attempt as a
    * {@link Duration}, or null to indicate that no such limit is set.
    */
+  @JsonIgnore
   public void setAttemptExperiencedDurationLimit(Duration attemptExperiencedDurationLimit) {
+    authoredAttemptExperiencedDurationLimit = null;
     this.attemptExperiencedDurationLimit = attemptExperiencedDurationLimit;
   }
 
@@ -264,7 +273,9 @@ public final class LimitConditions implements Serializable {
    * @param activityAbsoluteDurationLimit the absolute duration limit for the activity as a
    * {@link Duration}, or null to indicate no limit is set.
    */
+  @JsonIgnore
   public void setActivityAbsoluteDurationLimit(Duration activityAbsoluteDurationLimit) {
+    authoredActivityAbsoluteDurationLimit = null;
     this.activityAbsoluteDurationLimit = activityAbsoluteDurationLimit;
   }
 
@@ -287,7 +298,9 @@ public final class LimitConditions implements Serializable {
    * @param activityExperiencedDurationLimit the experienced duration limit for the activity as a
    * {@link Duration}, or null to indicate no such limit is set.
    */
+  @JsonIgnore
   public void setActivityExperiencedDurationLimit(Duration activityExperiencedDurationLimit) {
+    authoredActivityExperiencedDurationLimit = null;
     this.activityExperiencedDurationLimit = activityExperiencedDurationLimit;
   }
 
@@ -328,6 +341,58 @@ public final class LimitConditions implements Serializable {
    */
   public void setEndTimeLimit(Instant endTimeLimit) {
     this.endTimeLimit = endTimeLimit;
+  }
+
+  @JsonSetter("attemptAbsoluteDurationLimit")
+  private void readAttemptAbsoluteDurationLimit(String text) throws IOException {
+    authoredAttemptAbsoluteDurationLimit = text;
+    attemptAbsoluteDurationLimit = DurationIso8601Deserializer.parseDuration(text);
+  }
+
+  /** Original limit text before conversion to a time component, or null if unavailable. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredAttemptAbsoluteDurationLimit() {
+    return authoredAttemptAbsoluteDurationLimit;
+  }
+
+  @JsonSetter("attemptExperiencedDurationLimit")
+  private void readAttemptExperiencedDurationLimit(String text) throws IOException {
+    authoredAttemptExperiencedDurationLimit = text;
+    attemptExperiencedDurationLimit = DurationIso8601Deserializer.parseDuration(text);
+  }
+
+  /** Original limit text before conversion to a time component, or null if unavailable. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredAttemptExperiencedDurationLimit() {
+    return authoredAttemptExperiencedDurationLimit;
+  }
+
+  @JsonSetter("activityAbsoluteDurationLimit")
+  private void readActivityAbsoluteDurationLimit(String text) throws IOException {
+    authoredActivityAbsoluteDurationLimit = text;
+    activityAbsoluteDurationLimit = DurationIso8601Deserializer.parseDuration(text);
+  }
+
+  /** Original limit text before conversion to a time component, or null if unavailable. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredActivityAbsoluteDurationLimit() {
+    return authoredActivityAbsoluteDurationLimit;
+  }
+
+  @JsonSetter("activityExperiencedDurationLimit")
+  private void readActivityExperiencedDurationLimit(String text) throws IOException {
+    authoredActivityExperiencedDurationLimit = text;
+    activityExperiencedDurationLimit = DurationIso8601Deserializer.parseDuration(text);
+  }
+
+  /** Original limit text before conversion to a time component, or null if unavailable. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredActivityExperiencedDurationLimit() {
+    return authoredActivityExperiencedDurationLimit;
   }
 
   @Override

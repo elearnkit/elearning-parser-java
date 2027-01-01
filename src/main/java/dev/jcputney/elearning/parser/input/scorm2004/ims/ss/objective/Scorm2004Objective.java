@@ -12,9 +12,13 @@ package dev.jcputney.elearning.parser.input.scorm2004.ims.ss.objective;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import dev.jcputney.elearning.parser.input.scorm2004.FourthEdition;
 import dev.jcputney.elearning.parser.input.scorm2004.IMSSS;
+import dev.jcputney.elearning.parser.input.scorm2004.XmlBooleanDeserializer;
 import java.io.Serializable;
 import java.util.List;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -27,6 +31,8 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
  */
 @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
 public final class Scorm2004Objective implements Serializable {
+
+  private String authoredMinNormalizedMeasure;
 
   /**
    * A unique identifier for the objective, provided as a URI. This identifier distinguishes the
@@ -46,6 +52,7 @@ public final class Scorm2004Objective implements Serializable {
    */
   @JacksonXmlProperty(isAttribute = true)
   @JsonProperty("satisfiedByMeasure")
+  @JsonDeserialize(using = XmlBooleanDeserializer.class)
   private Boolean satisfiedByMeasure = false;
 
   /**
@@ -161,6 +168,7 @@ public final class Scorm2004Objective implements Serializable {
    * objective. A null value indicates no threshold is set.
    */
   public void setMinNormalizedMeasure(Double minNormalizedMeasure) {
+    authoredMinNormalizedMeasure = null;
     this.minNormalizedMeasure = minNormalizedMeasure;
   }
 
@@ -183,6 +191,19 @@ public final class Scorm2004Objective implements Serializable {
   public void setMapInfo(
       List<Scorm2004ObjectiveMapping> mapInfo) {
     this.mapInfo = mapInfo;
+  }
+
+  /** Decoded source value before projection, or null when omitted. */
+  @JsonView(FourthEdition.class)
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+  public String getAuthoredMinNormalizedMeasure() {
+    return authoredMinNormalizedMeasure;
+  }
+
+  /** Bind the source text together with its legacy value during namespace restoration. */
+  public void bindMinNormalizedMeasure(String text, Double value) {
+    authoredMinNormalizedMeasure = text;
+    minNormalizedMeasure = value;
   }
 
   @Override
